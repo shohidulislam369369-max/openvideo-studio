@@ -1,43 +1,61 @@
-"""Replicate adapter using its standard Predictions REST API.
-
-The selected model must accept the configured input field names. Model inputs differ;
-operators should verify them against the model's current Replicate schema.
-"""
+"""Replicate adapter for the Minimax Video-01 model endpoint."""
 import httpx
 from .base import VideoProvider, ProviderResult
 from ..schemas import JobCreate
 from ..config import settings
 
+
 class ReplicateProvider(VideoProvider):
     name = "replicate"
-    label = "Replicate (bring your API token)"
+    label = "Replicate · Minimax Video-01"
+
+    MODEL_ENDPOINT = "https://api.replicate.com/v1/models/minimax/video-01/predictions"
 
     def is_configured(self) -> bool:
-        return bool(settings.replicate_api_token and settings.replicate_model_version)
+        return bool(settings.replicate_api_token)
 
     async def submit(self, request: JobCreate) -> ProviderResult:
         if not self.is_configured():
-            return ProviderResult("failed", "Set REPLICATE_API_TOKEN and REPLICATE_MODEL_VERSION on the backend.")
+            return ProviderResult(
+                "failed",
+                "Replicate is not configured. Set REPLICATE_API_TOKEN on the backend.",
+            )
+
+        prompt = f"{request.prompt}. Visual direction: {request.style}."
         payload = {
-            "version": settings.replicate_model_version,
             "input": {
-                settings.replicate_prompt_field: f"{request.prompt}. Visual style: {request.style}.",
-                settings.replicate_aspect_field: request.aspect_ratio,
-                settings.replicate_duration_field: request.duration_seconds,
-            },
+                "prompt": prompt,
+                "prompt_optimizer": True,
+            }
         }
-        async with httpx.AsyncClient(timeout=45) as client:
+
+        async with httpx.AsyncClient(timeout=60) as client:
             response = await client.post(
-                "https://api.replicate.com/v1/predictions",
-                headers={"Authorization": f"Bearer {settings.replicate_api_token}", "Content-Type": "application/json"},
+                self.MODEL_ENDPOINT,
+                headers={
+                    "Authorization": f"Token {settings.replicate_api_token}",
+                    "Content-Type": "application/json",
+                },
                 json=payload,
             )
             response.raise_for_status()
             data = response.json()
-        return ProviderResult("starting", "Replicate prediction accepted; waiting for generation.", data.get("urls", {}).get("get"))
+
+        status_url = (data.get("urls") or {}).get("get")
+        if not status_url:
+            raise RuntimeError("Replicate did not return a prediction status URL.")
+
+        return ProviderResult(
+            "starting",
+            "Minimax Video-01 accepted the request. Generation is processing.",
+            status_url,
+        )
 
     async def poll(self, status_url: str) -> dict:
         async with httpx.AsyncClient(timeout=30) as client:
-            response = await client.get(status_url, headers={"Authorization": f"Bearer {settings.replicate_api_token}"})
+            response = await client.get(
+                status_url,
+                headers={"Authorization": f"Token {settings.replicate_api_token}"},
+            )
             response.raise_for_status()
             return response.json()
