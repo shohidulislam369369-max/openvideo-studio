@@ -5,7 +5,7 @@ const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
 export default function App() {
   const [prompt, setPrompt] = useState('')
-  const [provider, setProvider] = useState('demo')
+  const [provider, setProvider] = useState('comfyui')
   const [ratio, setRatio] = useState('16:9')
   const [duration, setDuration] = useState(8)
   const [style, setStyle] = useState('Cinematic documentary')
@@ -22,7 +22,7 @@ export default function App() {
   useEffect(() => {
     fetch(`${API}/api/providers`)
       .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
-      .then(d => { setProviders(d.providers || []); setApiState('API connected'); if ((d.providers||[]).some(p=>p.id==='replicate'&&p.configured)) setProvider('replicate') })
+      .then(d => { setProviders(d.providers || []); setApiState('API connected'); if ((d.providers||[]).some(p=>p.id==='comfyui'&&p.configured)) setProvider('comfyui') })
       .catch(() => setApiState('API offline — start the backend'))
   }, [])
 
@@ -60,7 +60,7 @@ export default function App() {
       <div className="nav active"><Film size={17}/> Video Studio</div>
       <div className="nav muted"><Image size={17}/> Image to Video <span>SOON</span></div>
       <div className="nav muted"><Settings2 size={17}/> Providers</div>
-      <div className="sidebar-bottom"><ShieldCheck size={16}/><span>Open source foundation<br/><b>Bring your own API keys</b></span></div>
+      <div className="sidebar-bottom"><ShieldCheck size={16}/><span>Open source foundation<br/><b>FREE OPEN-SOURCE ENGINE</b></span></div>
     </aside>
     <section className="main">
       <header><div><div className="eyebrow">CREATIVE WORKSPACE / VIDEO</div><h1>Make something <em>remarkable.</em></h1><p>Turn an idea into a scene-by-scene video production.</p></div><div className="status"><i/> {apiState}</div></header>
@@ -89,7 +89,7 @@ export default function App() {
             <div className="preview-art"><div className="orbit o1"/><div className="orbit o2"/><div className="core"><Play size={26} fill="currentColor"/></div><div className="art-caption">YOUR NEXT STORY<br/><b>STARTS HERE</b></div></div>
             <div className="preview-foot"><span>16:9 · LANDSCAPE</span><span>SCENE-BASED WORKFLOW</span></div>
           </div>
-          <div className="info-card"><div className="info-icon"><ShieldCheck size={19}/></div><div><b>Your keys. Your control.</b><p>Provider tokens stay on your backend. Replicate integration is available when configured by the server administrator.</p></div></div>
+          <div className="info-card"><div className="info-icon"><ShieldCheck size={19}/></div><div><b>Your keys. Your control.</b><p>Open-source ComfyUI runs on a GPU runtime you connect. OpenVideo does not send jobs to paid APIs in Free mode.</p></div></div>
           <div className="info-card"><div className="info-icon"><Film size={19}/></div><div><b>Built to grow</b><p>Provider adapters let contributors add generation engines without rewriting the studio.</p></div></div>
         </section>
       </div>
