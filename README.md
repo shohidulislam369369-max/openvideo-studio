@@ -1,39 +1,41 @@
 # OpenVideo Studio
 
-Open-source, self-hostable AI video creation workspace. Current developer preview: **0.2.0**.
+Open-source, self-hostable AI video creation workspace. Current developer preview: **0.3.0**.
+
+## Free-first AI engine
+
+The Free edition intentionally does not call paid video APIs. It includes a ComfyUI adapter for open-source video workflows (for example, a Wan-family workflow supported by the ComfyUI installation you connect).
+
+**Important:** ComfyUI is the free/open-source engine, not a free hosted GPU service. You need a GPU runtime you own or can access. A free Colab session may work when GPU availability permits, but sessions can disconnect and quotas/availability can change. There is no promise of unlimited free cloud generation.
+
+### Connect ComfyUI
+
+1. Run ComfyUI on a GPU machine or a temporary notebook runtime.
+2. Load a video workflow and export it using **Save (API Format)**. The exported JSON must be the API-format prompt graph, not the normal UI workflow.
+3. Make the ComfyUI server reachable from the Render backend using a secure HTTPS tunnel. Do not expose an unauthenticated ComfyUI server directly to the public internet.
+4. Set these backend environment variables:
+   - `COMFYUI_BASE_URL`: the HTTPS base URL of your ComfyUI server/tunnel.
+   - `COMFYUI_WORKFLOW_JSON`: the complete API-format workflow JSON as one environment variable.
+   - `COMFYUI_PROMPT_NODE_ID`: node ID whose input receives the text prompt (default `6`).
+   - `COMFYUI_PROMPT_INPUT`: prompt input name on that node (default `text`; many CLIPTextEncode workflows use `text`).
+5. Ensure the workflow has a video output node that writes to ComfyUI history as a `videos` or `gifs` output. The adapter polls history and returns the ComfyUI view URL.
+
+The adapter currently injects the user's prompt into one configured node. It does not automatically rewrite duration, aspect ratio, seed, or model settings; configure those in the saved workflow itself.
 
 ## What's implemented
 - React + Vite video studio UI
 - FastAPI backend with OpenAPI docs
-- Provider adapter architecture
-- Demo provider (workflow testing only; does not generate footage)
-- **Replicate REST adapter** with asynchronous prediction polling
+- Free-first provider registry (ComfyUI + workflow-only Demo)
+- Generic ComfyUI API adapter with prompt submission and history polling
 - SQLite persistence for jobs and scene storyboard entries
-- Scene storyboard UI and API
 - Media upload endpoint with MIME and size checks
 - FFmpeg concat rendering endpoint for server-managed clips
-- Docker Compose with persistent media volume
 
 ## Quick start
 ```bash
 cp .env.example .env
-# Optional: configure REPLICATE_API_TOKEN and REPLICATE_MODEL_VERSION
-# The chosen Replicate model must support the configured input fields.
 docker compose up --build
 ```
-Open http://localhost:5173 and API docs at http://localhost:8000/docs.
-
-## Live video generation via Replicate
-1. Create a Replicate account and API token.
-2. Choose a video model and copy its exact version identifier from the model's official API page.
-3. Set `REPLICATE_API_TOKEN` and `REPLICATE_MODEL_VERSION` in the backend `.env`.
-4. Check the model's input schema. Configure `REPLICATE_PROMPT_FIELD`, `REPLICATE_ASPECT_FIELD`, and `REPLICATE_DURATION_FIELD` to match. Some models use different fields or values; unsupported parameters must be adapted for that model.
-5. Restart the backend. The Replicate option appears as configured in the UI.
-
-The adapter uses Replicate's standard prediction creation and polling API. Generation charges are controlled by the provider; check model pricing before submitting. This starter does not yet calculate exact per-model costs or implement spend confirmation.
-
-## FFmpeg rendering
-The `/api/media/upload` endpoint stores allowed media in the managed media directory. The `/api/render` endpoint concatenates existing clips from that directory using FFmpeg. It expects compatible clips (matching codec, dimensions, frame rate, and audio layout). A production pipeline should normalize clips before concat and deliver files through authenticated, signed URLs.
 
 ## API
 - `GET /api/health`
@@ -43,8 +45,8 @@ The `/api/media/upload` endpoint stores allowed media in the managed media direc
 - `POST /api/media/upload`
 - `POST /api/render`
 
-## Important production gaps
-This is still a developer preview, not a secure public SaaS. Before opening registration to the public, add authentication/authorization, per-user encrypted BYOK vault, quotas and spend confirmation, Redis worker queue, webhook signature verification, upload scanning, private object storage with signed URLs, rate limits, abuse moderation, audit logs, and database migrations. SQLite and in-process polling are intended for small single-instance testing only.
+## Important limitations
+This is still a developer preview, not a secure public SaaS. ComfyUI must be connected to a reachable GPU runtime before generation can work. Free notebook GPU access is not guaranteed or permanent. Before public launch, add authentication, per-user isolation, a durable worker queue, secure private media storage, rate limits, moderation, and persistent database migrations.
 
 ## License
 MIT.
