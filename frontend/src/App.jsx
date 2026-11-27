@@ -22,7 +22,7 @@ export default function App() {
   useEffect(() => {
     fetch(`${API}/api/providers`)
       .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
-      .then(d => { setProviders(d.providers || []); setApiState('API connected'); if ((d.providers||[]).some(p=>p.id==='comfyui'&&p.configured)) setProvider('comfyui') })
+      .then(d => { setProviders(d.providers || []); const freeReady=(d.providers||[]).some(p=>p.id==='comfyui'&&p.configured); setApiState(freeReady ? 'API connected · Free GPU ready' : 'API connected · connect ComfyUI GPU'); if (freeReady) setProvider('comfyui') })
       .catch(() => setApiState('API offline — start the backend'))
   }, [])
 
@@ -72,7 +72,7 @@ export default function App() {
             <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} required minLength={8} maxLength={4000} placeholder="A cinematic aerial shot over an ancient trading port at sunrise. Merchant ships arrive as traders exchange gold coins in the crowded harbor..." />
             <div className="hint">Tip: describe the subject, action, setting, camera movement and visual mood.</div>
             <div className="fields">
-              <div><label>AI ENGINE</label><select value={provider} onChange={e=>setProvider(e.target.value)}>{providers.length ? providers.map(p=><option key={p.id} value={p.id}>{p.name}</option>) : <option value="demo">Demo</option>}</select></div>
+              <div><label>AI ENGINE</label><select value={provider} onChange={e=>setProvider(e.target.value)}>{providers.length ? providers.map(p=><option key={p.id} value={p.id}>{p.name}{p.id==='comfyui'&&!p.configured?' · GPU not connected':''}</option>) : <option value="demo">Demo</option>}</select></div>
               <div><label>ASPECT RATIO</label><select value={ratio} onChange={e=>setRatio(e.target.value)}><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
               <div><label>DURATION</label><select value={duration} onChange={e=>setDuration(e.target.value)}>{[5,8,10,15,30,60,120].map(n=><option key={n} value={n}>{n} seconds</option>)}</select></div>
             </div>
