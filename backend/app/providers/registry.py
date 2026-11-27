@@ -1,11 +1,22 @@
 from .demo import DemoProvider
-from .replicate import ReplicateProvider
+from .comfyui import ComfyUIProvider
 
-_PROVIDERS = {"demo": DemoProvider(), "replicate": ReplicateProvider()}
+# Paid providers are intentionally excluded from the Free edition.
+_PROVIDERS = {
+    "comfyui": ComfyUIProvider(),
+    "demo": DemoProvider(),
+}
 
 def get_provider(name: str):
     return _PROVIDERS.get(name)
 
 def list_providers():
-    return [{"id": p.name, "name": p.label, "configured": p.is_configured(),
-             "mode": "demo" if p.name == "demo" else "live"} for p in _PROVIDERS.values()]
+    return [
+        {
+            "id": p.name,
+            "name": p.label,
+            "configured": p.is_configured(),
+            "mode": "open-source" if p.name == "comfyui" else "demo",
+        }
+        for p in _PROVIDERS.values()
+    ]
