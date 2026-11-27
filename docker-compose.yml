@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      CORS_ORIGINS: http://localhost:5173
+      MEDIA_DIR: /data/media
+    ports: ["8000:8000"]
+    volumes:
+      - ./backend:/app
+      - openvideo_data:/data
+  web:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports: ["5173:5173"]
+    depends_on: [api]
+volumes:
+  openvideo_data:
