@@ -4,11 +4,11 @@ class Settings(BaseSettings):
     app_name: str = "OpenVideo Studio"
     environment: str = "development"
     cors_origins: str = "http://localhost:5173"
-    replicate_api_token: str = ""
-    replicate_model_version: str = ""
-    replicate_prompt_field: str = "prompt"
-    replicate_aspect_field: str = "aspect_ratio"
-    replicate_duration_field: str = "duration"
+    # Free/open-source ComfyUI runtime. No paid provider is enabled by default.
+    comfyui_base_url: str = ""
+    comfyui_workflow_json: str = ""
+    comfyui_prompt_node_id: str = "6"
+    comfyui_prompt_input: str = "text"
     media_dir: str = "./media"
     ffmpeg_binary: str = "ffmpeg"
     max_upload_mb: int = 100
