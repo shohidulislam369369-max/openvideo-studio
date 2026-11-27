@@ -11,7 +11,7 @@ from .render import render_concat, RenderError
 
 app = FastAPI(title=settings.app_name, version="0.3.0", description="Free-first, open-source video studio with a ComfyUI workflow adapter.")
 app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_credentials=False,
-                   allow_methods=["GET","POST"], allow_headers=["Content-Type"])
+                   allow_methods=["*"], allow_headers=["*"])
 
 @app.on_event("startup")
 async def startup():
